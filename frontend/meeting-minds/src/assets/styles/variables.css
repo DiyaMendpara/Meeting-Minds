@@ -1,0 +1,34 @@
+/* Meeting Minds utility palette (compatible with theme tokens in index.css) */
+:root {
+  --mm-soft-pink: #f4d1de;
+  --mm-pastel-pink-purple: #e3bdd8;
+  --mm-lavender-pink: #d2b9df;
+  --mm-soft-violet: #b9c6e6;
+  --mm-pastel-blue: #dbe9f8;
+  --mm-sky-blue: #d0e7ff;
+  --mm-calm-blue: #5f86b3;
+  --mm-primary-blue: #2f5b8f;
+  --mm-deep-blue: #1a365d;
+  --mm-navy-blue: #10233f;
+  --mm-gray: #6b7d93;
+  --mm-light-gray: #f3f8ff;
+  --mm-dark-gray: #1f3550;
+
+  --mm-primary: #2f5b8f;
+  --mm-primary-hover: #244975;
+  --mm-primary-active: #1f446f;
+  --mm-link: #2f5b8f;
+}
+
+.dark {
+  --mm-primary-blue: #8fb4e8;
+  --mm-deep-blue: #111a29;
+  --mm-navy-blue: #0d1522;
+  --mm-gray: #9eb0c8;
+  --mm-light-gray: #d8e4f2;
+  --mm-dark-gray: #e3ecf7;
+  --mm-primary: #8fb4e8;
+  --mm-primary-hover: #7ea5db;
+  --mm-primary-active: #6f97cf;
+  --mm-link: #9fc0ed;
+}
