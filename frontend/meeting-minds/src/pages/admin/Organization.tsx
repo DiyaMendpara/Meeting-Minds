@@ -38,10 +38,8 @@ export default function Organization() {
 
   const handleSaveOrg = () => {
     const updatedOrg: Partial<OrgType> = {
-      orgId: org.orgId?.trim() || "",
       organizationName: org.organizationName?.trim() || "",
       name: org.organizationName?.trim() || "",
-      adminId: org.adminId?.trim() || "",
       email: org.email?.trim() || "",
     }
 
