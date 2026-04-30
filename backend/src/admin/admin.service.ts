@@ -134,9 +134,13 @@ export class AdminService {
       }
     }
 
-    Object.assign(current, payload, {
-      organizationName: payload.organizationName || payload.name || current.organizationName,
-      name: payload.name || payload.organizationName || current.name,
+    const payloadCopy = { ...payload };
+    delete (payloadCopy as any).orgId;
+    delete (payloadCopy as any).adminId;
+
+    Object.assign(current, payloadCopy, {
+      organizationName: payloadCopy.organizationName || payloadCopy.name || current.organizationName,
+      name: payloadCopy.name || payloadCopy.organizationName || current.name,
     });
     return current.save();
   }

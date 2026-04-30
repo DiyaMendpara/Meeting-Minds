@@ -49,11 +49,13 @@ $RemoteCmd = @"
     
     # Build Backend
     cd $REMOTE_PATH/backend
+    rm -rf dist
     npm install --quiet
     npm run build
     
     # Build Frontend
     cd $REMOTE_PATH/frontend/meeting-minds
+    rm -rf dist
     npm install --quiet
     NODE_OPTIONS='--max-old-space-size=1024' npm run build
     

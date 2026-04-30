@@ -37,6 +37,14 @@ export class UpdateOrgDto {
   email?: string;
 
   @IsOptional()
+  @IsString()
+  orgId?: string;
+
+  @IsOptional()
+  @IsString()
+  adminId?: string;
+
+  @IsOptional()
   departments?: string[];
 }
 
