@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
 import { InjectModel } from '@nestjs/mongoose';
@@ -130,7 +130,7 @@ export class AdminService {
       }).exec();
 
       if (existing) {
-        throw new Error('An organization with this name already exists. Please choose a different name.');
+        throw new BadRequestException('An organization with this name already exists. Please choose a different name.');
       }
     }
 
