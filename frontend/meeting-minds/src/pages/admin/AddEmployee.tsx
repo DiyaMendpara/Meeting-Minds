@@ -11,7 +11,9 @@ import { adminService } from "@/api/services/admin.service"
 import { toast } from "react-hot-toast"
 
 export default function AddEmployee() {
-  const { user } = useAuth()
+  const { user: _user } = useAuth()
+  console.log("Adding employee", _user?.name);
+
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [jobTitle, setJobTitle] = useState("")

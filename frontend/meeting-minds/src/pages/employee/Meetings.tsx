@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+// Card imports removed - using custom border-based layout
 import { History } from "lucide-react"
 import { meetingService } from "@/api/services/meeting.service"
 import { taskService } from "@/api/services/task.service"

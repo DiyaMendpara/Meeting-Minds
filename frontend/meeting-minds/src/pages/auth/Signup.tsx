@@ -150,7 +150,7 @@ export default function Signup() {
             </div>
 
             <div className="space-y-0.5">
-              <Label htmlFor="password" name="password" className="text-[10px] font-medium text-slate-700 dark:text-white/70">Password</Label>
+              <Label htmlFor="password" className="text-[10px] font-medium text-slate-700 dark:text-white/70">Password</Label>
               <div className="relative">
                 <Input 
                   id="password" 

@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react"
 import { toast } from "react-hot-toast"
 import { useParams, useNavigate, Link } from "react-router-dom"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
+// Card imports removed - using custom border-based layout
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
-import { ArrowLeft, Calendar, Flag, CheckCircle2, Loader2, Plus, Trash2, CheckSquare, Square, Users } from "lucide-react"
-import { Select } from "@/components/ui/select"
+import { ArrowLeft, Calendar, Flag, CheckCircle2, Loader2, Plus, Trash2, CheckSquare, Users } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { taskService, type Task } from "@/api/services/task.service"

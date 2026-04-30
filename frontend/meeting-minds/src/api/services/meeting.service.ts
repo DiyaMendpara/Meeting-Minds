@@ -30,6 +30,7 @@ export interface ExtractResponse {
     description: string;
     priority: 'Low' | 'Medium' | 'High';
     assignedTo?: string;
+    deadline?: string;
   }>;
   detectionWarnings?: string[];
 }

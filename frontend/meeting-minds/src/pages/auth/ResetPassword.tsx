@@ -75,7 +75,7 @@ export default function ResetPassword() {
         <form onSubmit={handleSubmit} className="space-y-2.5" noValidate>
           <div className="space-y-2">
             <div className="space-y-0.5">
-              <Label htmlFor="password" name="password" className="text-[10px] font-medium text-slate-700 dark:text-white/70">New Password</Label>
+              <Label htmlFor="password" className="text-[10px] font-medium text-slate-700 dark:text-white/70">New Password</Label>
               <div className="relative">
                 <Input 
                   id="password" 

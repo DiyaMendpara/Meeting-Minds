@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom"
 import { validatePassword } from "@/lib/validators"
 
 export default function EmployeeChangePassword() {
-  const { user, logout } = useAuth()
+  const { logout } = useAuth()
   const navigate = useNavigate()
   
   const [currentPassword, setCurrentPassword] = useState("")

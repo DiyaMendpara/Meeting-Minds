@@ -54,7 +54,9 @@ export default function AdminAnalytics() {
     { label: "Overdue Tasks", value: stats.taskStats.overdue, icon: AlertTriangle, color: "text-red-500", bg: "bg-red-500/10" },
   ]
 
-  const { user } = useAuth()
+  const { user: _user } = useAuth()
+  console.log("Analytics for", _user?.name);
+
 
   return (
     <motion.div 

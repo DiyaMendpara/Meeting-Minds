@@ -34,7 +34,9 @@ const blankTask = (): ReviewTask => ({
 export default function AITaskReview() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user: _user } = useAuth()
+  console.log("Reviewing as", _user?.name);
+
 
   const [tasks, setTasks] = useState<ReviewTask[]>([])
   const [employees, setEmployees] = useState<Employee[]>([])

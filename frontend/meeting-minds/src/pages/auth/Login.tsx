@@ -134,8 +134,8 @@ export default function Login() {
 
             <div className="space-y-0.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password" name="password" className="text-[10px] font-medium text-slate-700 dark:text-white/70">Password</Label>
-                <Link to="/forgot-password" name="forgot-password" className="text-[9px] text-primary hover:underline transition-colors">
+                <Label htmlFor="password" className="text-[10px] font-medium text-slate-700 dark:text-white/70">Password</Label>
+                <Link to="/forgot-password" className="text-[9px] text-primary hover:underline transition-colors">
                   Forgot?
                 </Link>
               </div>
