@@ -66,4 +66,9 @@ export class AdminController {
   async getStats(@CurrentUser() user: any) {
     return this.adminService.getStats(user.organizationId);
   }
+
+  @Delete('employees/:email')
+  async deleteEmployee(@CurrentUser() user: any, @Param('email') email: string) {
+    return this.adminService.deleteEmployee(email, user.organizationId);
+  }
 }

@@ -187,4 +187,12 @@ export class AdminService {
       totalScore: employees.reduce((acc, u) => acc + (u.score || 0), 0),
     };
   }
+
+  async deleteEmployee(email: string, orgId: string) {
+    const result = await this.userModel.findOneAndDelete({ email: email.toLowerCase(), organizationId: orgId }).exec();
+    if (!result) {
+      throw new NotFoundException('Employee not found');
+    }
+    return { success: true };
+  }
 }

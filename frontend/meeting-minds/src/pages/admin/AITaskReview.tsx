@@ -23,7 +23,7 @@ type ReviewTask = {
 }
 
 const blankTask = (): ReviewTask => ({
-  id: typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).substring(2, 11),
+  id: Date.now().toString(36) + "-" + Math.random().toString(36).substring(2, 11),
   title: "",
   description: "",
   priority: "Medium",
@@ -88,7 +88,7 @@ export default function AITaskReview() {
         setTasks(
           review.tasks.length
             ? review.tasks.map((task, idx) => ({
-                id: `draft-${idx}-${typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).substring(2, 11)}`,
+                id: `draft-${idx}-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 11)}`,
                 title: task.title || "",
                 description: task.description || "",
                 priority: task.priority || "Medium",

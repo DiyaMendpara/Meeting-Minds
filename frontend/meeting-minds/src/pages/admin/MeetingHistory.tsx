@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/hooks/useAuth"
+import { Link } from "react-router-dom"
 import { History, Trash2 } from "lucide-react"
 import { meetingService } from "@/api/services/meeting.service"
 import { taskService } from "@/api/services/task.service"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { toast } from "sonner"
+import { toast } from "react-hot-toast"
 
 function formatDate(value: string) {
   const d = new Date(value)
@@ -87,7 +88,7 @@ export default function MeetingHistory() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="rounded-full hover:bg-destructive/10 hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="mm-icon-btn text-muted-foreground opacity-0 group-hover:opacity-100"
                     onClick={(e) => handleDelete(meeting.id, e)}
                   >
                     <Trash2 className="size-4" />
