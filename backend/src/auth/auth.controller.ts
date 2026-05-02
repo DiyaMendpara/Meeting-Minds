@@ -40,8 +40,9 @@ export class AuthController {
   }
 
   @Post('presence')
-  async updatePresence(@Body('email') email: string, @Body('presenceStatus') presenceStatus: 'online' | 'away' | 'offline') {
-    return this.authService.updatePresence(email, presenceStatus);
+  @UseGuards(JwtAuthGuard)
+  async updatePresence(@Req() req: any, @Body('presenceStatus') presenceStatus: 'online' | 'away' | 'offline') {
+    return this.authService.updatePresence(req.user.email, presenceStatus);
   }
 
   @Get('invite-status')

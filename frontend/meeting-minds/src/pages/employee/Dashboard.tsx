@@ -5,7 +5,7 @@ import { ClipboardList, Calendar, CheckCircle, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { taskService } from "@/api/services/task.service"
 import { meetingService } from "@/api/services/meeting.service"
-import { adminService } from "@/api/services/admin.service"
+import { userService } from "@/api/services/user.service"
 import type { Task } from "@/api/services/task.service"
 import { useAuth } from "@/hooks/useAuth"
 import PresenceBadge from "@/components/common/PresenceBadge"
@@ -38,6 +38,7 @@ export default function EmployeeDashboard() {
   ])
   const [recentTasks, setRecentTasks] = useState<any[]>([])
   const [activeEmployees, setActiveEmployees] = useState<any[]>([])
+  const [leaderboard, setLeaderboard] = useState<any[]>([])
   const [trend, setTrend] = useState([
     { label: "W1", value: 0 },
     { label: "W2", value: 0 },
@@ -56,7 +57,7 @@ export default function EmployeeDashboard() {
     Promise.all([
       taskService.getAll(user.email).catch(() => []),
       meetingService.getAll().catch(() => []),
-      adminService.getEmployees().catch(() => []),
+      userService.getTeammates().catch(() => []),
     ]).then(([myTasks, meetings, employees]) => {
       const completedCount = myTasks.filter(isCompleted).length
       const overdueCount = myTasks.filter(isOverdue).length
@@ -75,6 +76,9 @@ export default function EmployeeDashboard() {
       })))
 
       setActiveEmployees(employees.filter((employee) => employee.presenceStatus === "online" && employee.email !== user.email).slice(0, 5))
+      
+      const topEmployees = [...employees].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 5)
+      setLeaderboard(topEmployees)
 
       const buckets = [0, 0, 0, 0]
       myTasks.filter(isCompleted).forEach((task) => {
@@ -178,32 +182,88 @@ export default function EmployeeDashboard() {
         </div>
 
         <div className="rounded-2xl border overflow-hidden shadow-sm">
-          <div className="bg-muted/50 border-b px-6 py-4">
-            <h3 className="text-lg font-bold">Teammates</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Employees currently active in the workspace.</p>
+          <div className="bg-muted/50 border-b px-6 py-4 flex items-center justify-between">
+             <div>
+              <h3 className="text-lg font-bold">Top Contributors</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">Ranked by completion efficiency scores.</p>
+            </div>
+            <Button variant="outline" size="sm" className="rounded-xl border-2" asChild>
+              <Link to="/employee/analytics">My Stats</Link>
+            </Button>
           </div>
-          <div className="p-6 space-y-3">
-            {activeEmployees.length > 0 ? activeEmployees.map((employee) => (
-              <div key={employee.id} className="mm-row-hover flex items-center justify-between rounded-xl border bg-card/50 px-4 py-3 transition-all hover:shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="size-8 rounded-full bg-muted flex items-center justify-center font-medium text-muted-foreground text-xs">
-                    {employee.name.charAt(0)}
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold">{employee.name}</p>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-tight">{employee.jobTitle || "Employee"}</p>
-                  </div>
-                </div>
-                <PresenceBadge status={employee.presenceStatus} />
-              </div>
-            )) : (
-              <div className="py-12 text-center text-sm italic text-muted-foreground border-2 border-dashed rounded-xl">
-                No teammates are currently online.
-              </div>
-            )}
+          <div className="p-0">
+             <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="text-[10px] uppercase tracking-widest bg-muted/30 text-muted-foreground border-b">
+                  <tr>
+                    <th className="px-6 py-4 font-bold w-20 text-center">Rank</th>
+                    <th className="px-6 py-4 font-bold">Employee</th>
+                    <th className="px-6 py-4 font-bold text-center w-24">Score</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {leaderboard.map((employee, index) => (
+                    <tr key={employee.id} className={`mm-row-hover group transition-colors ${employee.email === user?.email ? "bg-primary/5" : ""}`}>
+                      <td className="px-6 py-4 text-center">
+                        <span className={`flex size-7 mx-auto items-center justify-center rounded-full text-[10px] font-bold ${
+                          index === 0 ? "bg-yellow-100 text-yellow-700 border border-yellow-200 shadow-sm" : 
+                          "bg-primary/10 text-primary border border-primary/20"
+                        }`}>{index + 1}</span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="font-bold flex items-center gap-2">
+                          {employee.name}
+                          {employee.email === user?.email && <span className="text-[9px] bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full uppercase">You</span>}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground truncate max-w-[150px]">{employee.email}</div>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <span className="font-bold">{employee.score || 0}</span>
+                      </td>
+                    </tr>
+                  ))}
+                  {leaderboard.length === 0 && (
+                     <tr>
+                      <td colSpan={3} className="px-6 py-12 text-center text-muted-foreground italic">No performance data yet.</td>
+                     </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
+      
+      <div className="rounded-2xl border overflow-hidden shadow-sm">
+        <div className="bg-muted/50 border-b px-6 py-4">
+          <h3 className="text-lg font-bold">Teammates</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Employees currently active in the workspace.</p>
+        </div>
+        <div className="p-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {activeEmployees.length > 0 ? activeEmployees.map((employee) => (
+            <div key={employee.id} className="mm-row-hover flex items-center justify-between rounded-xl border bg-card/50 px-4 py-3 transition-all hover:shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="size-8 rounded-full bg-muted flex items-center justify-center font-medium text-muted-foreground text-xs">
+                  {employee.name.charAt(0)}
+                </div>
+                <div>
+                  <p className="text-sm font-bold">{employee.name}</p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-tight">{employee.jobTitle || "Employee"}</p>
+                </div>
+              </div>
+              <PresenceBadge status={employee.presenceStatus} />
+            </div>
+          )) : (
+            <div className="col-span-full py-8 text-center text-sm italic text-muted-foreground border-2 border-dashed rounded-xl">
+              No other teammates are currently online.
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
     </motion.div>
   )
 }

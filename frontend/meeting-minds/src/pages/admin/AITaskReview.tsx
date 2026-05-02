@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { CheckCircle2, Plus, Sparkles, UserPlus2, X, AlertCircle, FileText, ChevronDown, ChevronUp } from "lucide-react"
+import { CheckCircle2, Plus, Sparkles, UserPlus2, X, AlertCircle, FileText, ChevronDown, ChevronUp, Loader2 } from "lucide-react"
 import { adminService, type Employee } from "@/api/services/admin.service"
 import { meetingService } from "@/api/services/meeting.service"
 import { taskService } from "@/api/services/task.service"
@@ -54,17 +54,17 @@ export default function AITaskReview() {
   const [meetingFileNames, setMeetingFileNames] = useState<string[]>([])
   const [showSourceContent, setShowSourceContent] = useState(false)
 
-  useEffect(() => {
-    const meetingIdFromQuery = searchParams.get("meetingId")
-    if (!meetingIdFromQuery) {
-      setIsLoading(false)
-      return
-    }
-
+  const runExtraction = (id: string) => {
+    setIsLoading(true)
+    setError("")
+    
     Promise.all([
       adminService.getEmployees().catch(() => []),
-      meetingService.getById(meetingIdFromQuery).catch(() => null),
-      meetingService.extractTasks(meetingIdFromQuery).catch(() => null),
+      meetingService.getById(id).catch(() => null),
+      meetingService.extractTasks(id).catch((err) => {
+        console.error("Extraction error:", err)
+        return null
+      }),
     ]).then(([availableEmployees, targetMeeting, review]) => {
       const sortedEmployees = availableEmployees.sort((a, b) => {
         if ((a.presenceStatus || "offline") === (b.presenceStatus || "offline")) return (b.score || 0) - (a.score || 0) || a.name.localeCompare(b.name)
@@ -86,7 +86,7 @@ export default function AITaskReview() {
         setWarnings(review.detectionWarnings || [])
         setGeneratedAt(new Date().toISOString())
         setTasks(
-          review.tasks.length
+          review.tasks && review.tasks.length
             ? review.tasks.map((task, idx) => ({
                 id: `draft-${idx}-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 11)}`,
                 title: task.title || "",
@@ -98,13 +98,23 @@ export default function AITaskReview() {
             : [blankTask()],
         )
       } else {
-        setSummary("No AI summary available yet.")
-        setRecommendation("Assign owners and add manual tasks before approval.")
-        setWarnings(["AI extraction was unavailable. Add tasks manually below."])
+        setSummary("AI analysis failed to generate a summary.")
+        setRecommendation("Please try retrying the analysis or add tasks manually.")
+        setWarnings(["The AI service encountered an issue. You can still create tasks manually below."])
         setTasks([blankTask()])
+        setError("AI Extraction failed. You can retry or add tasks manually.")
       }
       setIsLoading(false)
     })
+  }
+
+  useEffect(() => {
+    const meetingIdFromQuery = searchParams.get("meetingId")
+    if (meetingIdFromQuery) {
+      runExtraction(meetingIdFromQuery)
+    } else {
+      setIsLoading(false)
+    }
   }, [searchParams])
 
   const hasReviewData = useMemo(() => resolvedMeetingId !== null, [resolvedMeetingId])
@@ -231,12 +241,24 @@ export default function AITaskReview() {
       </div>
 
       <div className="rounded-2xl border overflow-hidden border-emerald-400/30 bg-emerald-500/5 shadow-sm">
-        <div className="bg-emerald-500/10 border-b border-emerald-400/30 px-6 py-4">
-          <h3 className="text-lg font-bold flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
-            <Sparkles className="size-5" />
-            AI Generated Review
-          </h3>
-          <p className="text-xs text-emerald-700/70 dark:text-emerald-300/70">{generatedAt ? new Date(generatedAt).toLocaleString() : "Generated just now"}</p>
+        <div className="bg-emerald-500/10 border-b border-emerald-400/30 px-6 py-4 flex items-center justify-between">
+          <div>
+            <h3 className="text-lg font-bold flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
+              <Sparkles className="size-5" />
+              AI Generated Review
+            </h3>
+            <p className="text-xs text-emerald-700/70 dark:text-emerald-300/70">{generatedAt ? new Date(generatedAt).toLocaleString() : "Generated just now"}</p>
+          </div>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="rounded-xl border-emerald-400/50 text-emerald-700 hover:bg-emerald-500/20 hover:text-emerald-800"
+            onClick={() => resolvedMeetingId && runExtraction(resolvedMeetingId)}
+            disabled={isLoading}
+          >
+            {isLoading ? <Loader2 className="size-3 mr-2 animate-spin" /> : <Sparkles className="size-3 mr-2" />}
+            Retry AI Analysis
+          </Button>
         </div>
         <div className="p-5 space-y-4 text-sm">
           <div className="grid gap-4 md:grid-cols-2">

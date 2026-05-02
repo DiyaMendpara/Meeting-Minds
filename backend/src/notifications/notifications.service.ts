@@ -30,7 +30,7 @@ export class NotificationsService {
         secure: port === 465,
         auth: { user, pass },
       });
-      this.logger.log(`SMTP transporter configured (host: ${host}, user: ${user}, pass starts with: ${pass.substring(0, 5)}...)`);
+      this.logger.log(`SMTP transporter configured (host: ${host}, user: ${user})`);
     } else {
       this.logger.warn('SMTP not configured — emails will be logged but not sent');
     }

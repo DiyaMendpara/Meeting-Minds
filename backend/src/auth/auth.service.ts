@@ -427,7 +427,7 @@ export class AuthService {
     const recaptchaSecret = this.configService.get<string>('GOOGLE_RECAPTCHA_SECRET');
     
     if (!recaptchaSecret) {
-      console.warn('GOOGLE_RECAPTCHA_SECRET is not configured. Skipping captcha verification.');
+      this.logger.warn('⚠️ CRITICAL SECURITY WARNING: GOOGLE_RECAPTCHA_SECRET is not configured. CAPTCHA verification is being bypassed. This is insecure for production environments.');
       return true;
     }
 

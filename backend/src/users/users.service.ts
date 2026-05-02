@@ -14,19 +14,22 @@ export class UsersService {
   async findByNamePartial(name: string, orgId: string): Promise<UserDocument | null> {
     if (!name || name.toLowerCase() === 'unassigned') return null;
 
+    const escapeRegex = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const safeName = escapeRegex(name);
+
     // 1. Exact match (case-insensitive)
     const exactMatch = await this.userModel.findOne({
       organizationId: orgId,
-      name: { $regex: new RegExp(`^${name}$`, 'i') }
+      name: { $regex: new RegExp(`^${safeName}$`, 'i') }
     }).exec();
     if (exactMatch) return exactMatch;
 
     // 2. Tokenized match (e.g., "John D." matches "John Doe")
-    const tokens = name.trim().toLowerCase().split(/\s+/);
+    const tokens = name.trim().toLowerCase().split(/\s+/).filter(t => t.length > 1);
     if (tokens.length > 0) {
       const tokenMatch = await this.userModel.findOne({
         organizationId: orgId,
-        $and: tokens.map(token => ({ name: { $regex: new RegExp(token, 'i') } }))
+        $and: tokens.map(token => ({ name: { $regex: new RegExp(escapeRegex(token), 'i') } }))
       }).exec();
       if (tokenMatch) return tokenMatch;
     }
@@ -34,7 +37,7 @@ export class UsersService {
     // 3. Fallback to basic partial match
     return this.userModel.findOne({
       organizationId: orgId,
-      name: { $regex: new RegExp(name, 'i') }
+      name: { $regex: new RegExp(safeName, 'i') }
     }).exec();
   }
 

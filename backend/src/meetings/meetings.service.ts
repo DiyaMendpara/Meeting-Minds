@@ -154,39 +154,61 @@ export class MeetingsService {
 
   async extractTasks(id: string, orgId: string): Promise<ExtractResponse> {
     const meeting = await this.findOne(id, orgId);
-    // Use the raw meeting content for AI extraction (not the metadata-prefixed structuredText)
+    
     const rawContent = meeting.structuredData?.rawInput || meeting.notes || '';
-    const sourceText = rawContent.trim() || meeting.meetingText || meeting.structuredData?.structuredText || '';
+    const sourceText = rawContent.trim() || meeting.meetingText || '';
+    
     if (!sourceText.trim()) {
-      throw new BadRequestException('No text in the meeting to extract from');
+      this.logger.warn(`No text found for meeting ${id}, returning empty review.`);
+      return {
+        summary: 'No meeting content was found to analyze.',
+        recommendation: 'Add meeting notes or upload files to enable AI task extraction.',
+        tasks: [],
+        detectionWarnings: ['The meeting content was empty or unreadable.'],
+      };
     }
 
     let extractedData: ExtractResponse;
-    if (this.groq) {
-      extractedData = await this.extractWithGroq(sourceText, meeting);
-    } else {
+    try {
+      if (this.groq) {
+        extractedData = await this.extractWithGroq(sourceText, meeting);
+      } else {
+        extractedData = this.extractWithHeuristics(meeting);
+      }
+    } catch (err) {
+      this.logger.error(`AI Extraction failed unexpectedly: ${err.message}`);
       extractedData = this.extractWithHeuristics(meeting);
+      extractedData.detectionWarnings = [...(extractedData.detectionWarnings || []), 'AI service error. Heuristics used as fallback.'];
     }
 
     const fallbackTasks = this.extractWithHeuristics(meeting).tasks;
-    if (extractedData.tasks.length === 0 && fallbackTasks.length > 0) {
+    if ((!extractedData.tasks || extractedData.tasks.length === 0) && fallbackTasks.length > 0) {
       extractedData.tasks = fallbackTasks;
-      extractedData.detectionWarnings = ['AI did not detect tasks reliably, so heuristic task suggestions were added.'];
+      extractedData.detectionWarnings = [...(extractedData.detectionWarnings || []), 'AI did not detect tasks reliably, so heuristic task suggestions were added.'];
     }
 
     meeting.status = 'processed';
-    meeting.aiSummary = extractedData.summary;
-    meeting.aiRecommendation = extractedData.recommendation;
-    meeting.structuredData.totalTasks = extractedData.tasks.length;
+    meeting.aiSummary = extractedData.summary || 'Summary unavailable.';
+    meeting.aiRecommendation = extractedData.recommendation || 'No specific recommendations.';
+    
+    if (meeting.structuredData) {
+      meeting.structuredData.totalTasks = extractedData.tasks?.length || 0;
+      meeting.markModified('structuredData');
+    }
+    
     await meeting.save();
 
     if (extractedData.tasks && extractedData.tasks.length > 0) {
       for (const task of extractedData.tasks) {
         if (task.assignedTo && task.assignedTo.toLowerCase() !== 'unassigned') {
-          const user = await this.usersService.findByNamePartial(task.assignedTo, orgId);
-          if (user) {
-            this.logger.log(`Resolved AI name '${task.assignedTo}' to email '${user.email}'`);
-            task.assignedTo = user.email;
+          try {
+            const user = await this.usersService.findByNamePartial(task.assignedTo, orgId);
+            if (user) {
+              this.logger.log(`Resolved AI name '${task.assignedTo}' to email '${user.email}'`);
+              task.assignedTo = user.email;
+            }
+          } catch (e) {
+            this.logger.warn(`Failed to resolve name '${task.assignedTo}': ${e.message}`);
           }
         }
       }

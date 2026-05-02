@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
-import { CheckCircle, Clock, TrendingUp } from "lucide-react"
+import { CheckCircle, Clock, TrendingUp, Trophy } from "lucide-react"
 import { taskService } from "@/api/services/task.service"
+import { userService } from "@/api/services/user.service"
 import { useAuth } from "@/hooks/useAuth"
 import { AreaTrendChart, DonutChart } from "@/components/common/SimpleCharts"
+import { motion } from "framer-motion"
 
 export default function EmployeeAnalytics() {
   const { user } = useAuth()
@@ -22,10 +24,15 @@ export default function EmployeeAnalytics() {
     { label: "Collaborative", value: 0, color: "var(--chart-2)" },
     { label: "Overdue", value: 0, color: "var(--chart-5)" },
   ])
+  const [leaderboard, setLeaderboard] = useState<any[]>([])
 
   useEffect(() => {
     if (!user?.email) return
-    taskService.getAll(user.email).then((tasks) => {
+    
+    Promise.all([
+      taskService.getAll(user.email).catch(() => []),
+      userService.getTeammates().catch(() => [])
+    ]).then(([tasks, teammates]) => {
       const completed = tasks.filter((task) => task.status === "Completed")
       const onTime = completed.filter((task) => {
         const completedAt = task.completedDate || task.deadline
@@ -61,11 +68,19 @@ export default function EmployeeAnalytics() {
         { label: "Collaborative", value: tasks.filter((task) => (task.assignees?.length || 1) > 1).length, color: "var(--chart-2)" },
         { label: "Overdue", value: tasks.filter((task) => task.status === "Overdue").length, color: "var(--chart-5)" },
       ])
+
+      const sorted = [...teammates].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 5)
+      setLeaderboard(sorted)
     })
   }, [user?.email])
 
   return (
-    <div className="space-y-6">
+    <motion.div 
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6 pb-12"
+    >
       <div>
         <h2 className="text-2xl font-bold tracking-wide uppercase mb-1">Analytics</h2>
         <p className="text-muted-foreground">See how your completion pace, score, and collaborative workload are trending.</p>
@@ -85,7 +100,7 @@ export default function EmployeeAnalytics() {
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-[1.1fr,0.9fr]">
         <div className="rounded-2xl border overflow-hidden shadow-sm bg-card/30">
           <div className="bg-muted/50 border-b px-6 py-4">
             <h3 className="text-lg font-bold">Personal Momentum</h3>
@@ -97,15 +112,67 @@ export default function EmployeeAnalytics() {
         </div>
 
         <div className="rounded-2xl border overflow-hidden shadow-sm bg-card/30">
-          <div className="bg-muted/50 border-b px-6 py-4">
-            <h3 className="text-lg font-bold">Workspace Portfolio</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Solo vs Team-based task distribution.</p>
+          <div className="bg-muted/50 border-b px-6 py-4 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-bold flex items-center gap-2">
+                <Trophy className="size-5 text-yellow-500" />
+                Top Performers
+              </h3>
+              <p className="text-xs text-muted-foreground mt-0.5">Workspace-wide efficiency rankings.</p>
+            </div>
           </div>
-          <div className="p-6">
-            <DonutChart points={mix} />
+          <div className="p-0">
+            <table className="w-full text-left">
+              <thead className="text-[10px] uppercase tracking-widest bg-muted/30 text-muted-foreground border-b">
+                <tr>
+                  <th className="px-6 py-4 font-bold w-20 text-center">Rank</th>
+                  <th className="px-6 py-4 font-bold">Employee</th>
+                  <th className="px-6 py-4 font-bold text-center w-24">Score</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/40">
+                {leaderboard.map((teammate, index) => (
+                  <tr key={teammate.id} className={`mm-row-hover group transition-colors ${teammate.email === user?.email ? "bg-primary/5" : ""}`}>
+                    <td className="px-6 py-4 text-center">
+                      <span className={`flex size-7 mx-auto items-center justify-center rounded-full text-xs font-bold ${
+                        index === 0 ? "bg-yellow-100 text-yellow-700 border border-yellow-200" : 
+                        index === 1 ? "bg-slate-100 text-slate-700 border border-slate-200" :
+                        index === 2 ? "bg-orange-100 text-orange-700 border border-orange-200" :
+                        "bg-primary/10 text-primary border border-primary/20"
+                      }`}>{index + 1}</span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="font-bold text-sm flex items-center gap-2">
+                        {teammate.name}
+                        {teammate.email === user?.email && <span className="text-[9px] bg-primary text-primary-foreground px-1.5 py-0.5 rounded-full uppercase">You</span>}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground uppercase tracking-widest opacity-60">{teammate.jobTitle || teammate.role}</div>
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <span className="text-sm font-bold text-primary">{teammate.score || 0}</span>
+                    </td>
+                  </tr>
+                ))}
+                {leaderboard.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="px-6 py-12 text-center text-sm text-muted-foreground italic">No performance data recorded yet.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
-    </div>
+      
+      <div className="rounded-2xl border overflow-hidden shadow-sm bg-card/30">
+        <div className="bg-muted/50 border-b px-6 py-4">
+          <h3 className="text-lg font-bold">Workspace Portfolio</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Solo vs Team-based task distribution.</p>
+        </div>
+        <div className="p-6">
+          <DonutChart points={mix} />
+        </div>
+      </div>
+    </motion.div>
   )
 }

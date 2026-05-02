@@ -86,11 +86,29 @@ export class TasksService {
   }
 
   async bulkCreate(tasks: Partial<Task>[], orgId: string): Promise<TaskDocument[]> {
-    const created: TaskDocument[] = [];
-    for (const task of tasks) {
-      created.push(await this.create({ ...task, organizationId: orgId }));
+    const normalizedTasks = tasks.map((t) => this.normalizeTask({ ...t, organizationId: orgId }));
+    const createdTasks = await this.taskModel.insertMany(normalizedTasks);
+    
+    // Batch notifications for all created tasks
+    const allNotifications: any[] = [];
+    for (const task of createdTasks) {
+      const assignees = task.assignees?.length ? task.assignees : this.normalizeAssignees(task.toObject());
+      if (assignees.length > 0) {
+        allNotifications.push(...assignees.map((email) => ({
+          to: email,
+          subject: `${task.assignmentMode === 'collaborative' ? 'Collaborative' : 'New'} task assigned: ${task.title}`,
+          body: `${task.title} is due on ${task.deadline ? new Date(task.deadline).toLocaleDateString() : 'TBD'}.`,
+          type: 'assignment',
+          organizationId: task.organizationId,
+        })));
+      }
     }
-    return created;
+    
+    if (allNotifications.length > 0) {
+      await this.notificationsService.createMany(allNotifications);
+    }
+    
+    return createdTasks as unknown as TaskDocument[];
   }
 
   /**
