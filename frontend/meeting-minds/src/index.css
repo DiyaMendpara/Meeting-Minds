@@ -137,13 +137,13 @@
   --mm-button-outline-border: rgba(104, 123, 152, 0.34);
   --mm-button-outline-bg: rgba(20, 30, 45, 0.9);
   --mm-button-outline-bg-hover: rgba(27, 39, 57, 0.98);
-  --mm-button-outline-text: #dce7f5;
+  --mm-button-outline-text: rgba(27, 39, 57, 0.98);
   --mm-button-secondary-bg: rgba(25, 36, 52, 0.92);
   --mm-button-secondary-bg-hover: rgba(34, 48, 69, 0.98);
   --mm-button-secondary-text: #dce7f5;
   --mm-button-ghost-text: #c4d6eb;
   --mm-button-ghost-bg-hover: rgba(56, 76, 104, 0.38);
-  --mm-button-ghost-text-hover: rgba(26, 38, 56, 0.96);
+  --mm-button-ghost-text-hover: #edf3fb;
   --mm-button-link-text: #9fc0ed;
   --mm-link: #9fc0ed;
   --mm-field-hover-bg: rgba(26, 38, 56, 0.96);
