@@ -143,7 +143,7 @@
   --mm-button-secondary-text: #dce7f5;
   --mm-button-ghost-text: #c4d6eb;
   --mm-button-ghost-bg-hover: rgba(56, 76, 104, 0.38);
-  --mm-button-ghost-text-hover: #edf3fb;
+  --mm-button-ghost-text-hover: rgba(26, 38, 56, 0.96);
   --mm-button-link-text: #9fc0ed;
   --mm-link: #9fc0ed;
   --mm-field-hover-bg: rgba(26, 38, 56, 0.96);
@@ -237,9 +237,11 @@
     width: 6px;
     height: 6px;
   }
+
   ::-webkit-scrollbar-track {
     background: transparent;
   }
+
   ::-webkit-scrollbar-thumb {
     @apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/30 transition-colors;
   }
@@ -271,16 +273,22 @@
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
   }
 
   @keyframes slideUp {
-    from { 
+    from {
       opacity: 0;
       transform: translateY(10px);
     }
-    to { 
+
+    to {
       opacity: 1;
       transform: translateY(0);
     }
