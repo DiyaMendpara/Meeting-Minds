@@ -6,6 +6,8 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 
+> 🌐 **[Live Site](http://13.60.85.58)** | Try the platform now!
+
 **Meeting Minds** is a modern, AI-powered workspace collaboration platform designed to streamline meeting workflows, automate task extraction, and enhance team productivity through intelligent analytics and real-time communication.
 
 ---
