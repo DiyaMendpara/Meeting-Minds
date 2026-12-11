@@ -198,3 +198,4 @@ private async sendEmail(
     return { success: false, error: error.message };
   }
 }
+}
