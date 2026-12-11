@@ -263,7 +263,3 @@ export default function EmployeeDashboard() {
     </motion.div>
   )
 }
-
-    </motion.div>
-  )
-}
