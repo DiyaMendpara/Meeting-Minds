@@ -32,3 +32,8 @@
   --mm-primary-active: #6f97cf;
   --mm-link: #9fc0ed;
 }
+
+/* Hero Sign in button — dark mode */
+.dark a[data-slot="button"][href="/login"][data-variant="outline"] {
+  color: #ffffff !important;
+}
