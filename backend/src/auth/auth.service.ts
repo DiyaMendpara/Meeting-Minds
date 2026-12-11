@@ -193,6 +193,7 @@ export class AuthService {
     this.validateEmail(email);
     await this.verifyCaptchaToken(captchaToken);
     const user = await this.usersService.findByEmail(email);
+    console.log('[ForgotPassword] User found:', !!user);
     if (!user) {
       return { success: true };
     }
