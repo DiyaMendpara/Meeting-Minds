@@ -203,14 +203,16 @@ export class AuthService {
     user.resetTokenExpiresAt = new Date(Date.now() + 1000 * 60 * 30);
     await user.save();
 
-    await this.notificationsService.create({
-      to: email,
-      subject: 'Password reset requested',
-      body: `Use this reset token to update your password: ${resetToken}`,
-      type: 'password-reset',
-    });
+const resetUrl = `${this.getFrontendBaseUrl()}/reset-password?token=${encodeURIComponent(resetToken)}`;
 
-    return { success: true, resetToken };
+await this.notificationsService.create({
+  to: email,
+  subject: 'Reset your Meeting Minds password',
+  body: `Click the Reset Password button to securely reset your password:\n\n${resetUrl}\n\nThis link expires in 30 minutes and can only be used once.`,
+  type: 'password-reset',
+});
+
+return { success: true };
   }
 
   async resetPassword(resetToken: string, password: string) {
