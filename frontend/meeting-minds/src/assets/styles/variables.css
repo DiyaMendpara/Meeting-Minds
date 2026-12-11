@@ -33,7 +33,9 @@
   --mm-link: #9fc0ed;
 }
 
-/* Hero Sign in button — dark mode */
+
+/* Fix hero Sign in text in dark mode */
 .dark a[data-slot="button"][href="/login"][data-variant="outline"] {
   color: #ffffff !important;
 }
+
