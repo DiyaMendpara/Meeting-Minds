@@ -150,13 +150,15 @@ export default function Landing() {
                     <ArrowRight className="size-4 ml-1" />
                   </Link>
                 </Button>
-                <Button
-                  variant="outline"
-                  className="rounded-lg dark:!text-white transition-all duration-200 hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-md hover:scale-[1.02] active:scale-100"
-                  asChild
-                >
-                  <Link to="/login">Sign in</Link>
-                </Button>
+                
+<Button
+  variant="outline"
+  className="rounded-lg transition-all duration-200 hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-md hover:scale-[1.02] active:scale-100 [&>a]:dark:!text-white"
+  asChild
+>
+  <Link to="/login">Sign in</Link>
+</Button>
+
               </div>
             </motion.div>
 
