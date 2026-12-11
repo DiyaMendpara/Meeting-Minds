@@ -141,11 +141,17 @@ private async sendEmail(
       </div>
       <div style="padding: 32px 24px; color: #1e293b; line-height: 1.6;">
         <h2 style="margin-top: 0; font-size: 20px; font-weight: 700; color: #0f172a;">Hello,</h2>
-        <p style="font-size: 16px;">${log.body ?? ''}</p>
+       <p style="font-size: 16px;">${log.type === 'password-reset'
+  ? 'We received a request to reset your password. Click the button below to reset your password.'
+  : (log.body ?? '')}</p>
         <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #f1f5f9; text-align: center;">
-          <a href="${log.type === 'invite' ? (log.body?.match(/https?:\/\/[^\s]+/)?.[0] || frontendUrl) : frontendUrl}"
+          <a href="${(log.type === 'invite' || log.type === 'password-reset') ? (log.body?.match(/https?:\/\/[^\s]+/)?.[0] || frontendUrl) : frontendUrl}"
              style="display: inline-block; background-color: ${log.type === 'invite' ? '#2f5b8f' : '#0f172a'}; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;">
-            ${log.type === 'invite' ? 'Set Password & Activate' : 'Open Dashboard'}
+            ${log.type === 'invite'
+  ? 'Set Password & Activate'
+  : log.type === 'password-reset'
+    ? 'Reset Password'
+    : 'Open Dashboard'}
           </a>
         </div>
       </div>
