@@ -606,3 +606,8 @@ textarea:hover {
   color: var(--muted-foreground) !important;
   opacity: 0.8;
 }
+
+/* Fix hero Sign in text in dark mode */
+.dark a[data-slot="button"][href="/login"][data-variant="outline"] {
+  color: #ffffff !important;
+}
