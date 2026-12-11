@@ -298,3 +298,7 @@
     @apply h-9 w-9 flex items-center justify-center rounded-xl transition-all duration-200 text-muted-foreground hover:bg-primary hover:text-white dark:hover:bg-sky-400 dark:hover:text-black cursor-pointer border-none shadow-sm;
   }
 }
+/* Permanent dark-mode fix for the hero Sign in button */
+html.dark a[data-slot="button"][href="/login"][data-variant="outline"] {
+  color: #ffffff !important;
+}
