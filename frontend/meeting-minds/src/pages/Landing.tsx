@@ -152,7 +152,7 @@ export default function Landing() {
                 </Button>
                 <Button
                   variant="outline"
-                  className="rounded-lg dark:text-white transition-all duration-200 hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-md hover:scale-[1.02] active:scale-100"
+                  className="rounded-lg dark:!text-white transition-all duration-200 hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-md hover:scale-[1.02] active:scale-100"
                   asChild
                 >
                   <Link to="/login">Sign in</Link>
