@@ -142,7 +142,7 @@ private async sendEmail(
       <div style="padding: 32px 24px; color: #1e293b; line-height: 1.6;">
         <h2 style="margin-top: 0; font-size: 20px; font-weight: 700; color: #0f172a;">Hello,</h2>
        <p style="font-size: 16px;">${log.type === 'password-reset'
-  ? 'We received a request to reset your password. Click the button below to reset your password.'
+  ? 'We received a request to reset your password. Click the button below to choose a new password. This link expires in 30 minutes and can only be used once.'
   : (log.body ?? '')}</p>
         <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #f1f5f9; text-align: center;">
           <a href="${(log.type === 'invite' || log.type === 'password-reset') ? (log.body?.match(/https?:\/\/[^\s]+/)?.[0] || frontendUrl) : frontendUrl}"
