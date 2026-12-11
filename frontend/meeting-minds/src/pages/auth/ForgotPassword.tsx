@@ -39,9 +39,8 @@ export default function ForgotPassword() {
     setIsSubmitting(true)
     authService.forgotPassword(email.trim().toLowerCase(), captchaToken || undefined)
       .then((response) => {
-        const msg = response.resetToken ? `Reset token: ${response.resetToken}` : "Reset link sent."
-        setInfoMessage(msg)
-        toast.success("Check your email for reset instructions.")
+        setInfoMessage("If an account exists for this email, reset instructions will be sent.")
+toast.success("If an account exists, check your email for reset instructions.")
       })
       .catch((err) => {
         toast.error(err.response?.data?.message || "Failed to send reset link.")
