@@ -12,8 +12,9 @@ const buttonVariants = cva(
         default: "bg-[linear-gradient(135deg,var(--mm-button-bg),var(--mm-button-bg-hover))] text-[var(--mm-button-text)] hover:brightness-[1.03]",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline:
-          "border border-[var(--mm-button-outline-border)] bg-[var(--mm-button-outline-bg)] text-[var(--mm-button-outline-text)] hover:bg-[#1e3a5f] hover:text-white hover:border-[#1e3a5f]",
+      outline:
+          "border border-[var(--mm-button-outline-border)] bg-[var(--mm-button-outline-bg)] text-[var(--mm-button-outline-text)] dark:text-white hover:bg-[#1e3a5f] hover:text-white hover:border-[#1e3a5f]",
+
         secondary:
           "bg-[var(--mm-button-secondary-bg)] text-[var(--mm-button-secondary-text)] hover:bg-[#1e3a5f] hover:text-white",
         ghost: "text-[var(--mm-button-ghost-text)] shadow-none hover:bg-[#1e3a5f] hover:text-white",
