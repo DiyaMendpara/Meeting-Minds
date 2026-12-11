@@ -105,53 +105,96 @@ export class NotificationsService {
     await this.notificationModel.findByIdAndDelete(id).exec();
   }
 
-  private async sendEmail(log: Partial<NotificationLog>): Promise<{ success: boolean; error?: string; status?: string }> {
-    if (!this.transporter) {
-      this.logger.debug(`Email logged (SMTP not configured): to=${log.to}, subject=${log.subject}`);
-      return { success: true, status: 'logged' };
-    }
+  
+private async sendEmail(
+  log: Partial<NotificationLog>,
+): Promise<{ success: boolean; error?: string; status?: string }> {
+  const apiKey = this.configService.get<string>('BREVO_API_KEY');
 
-    const from = this.configService.get<string>('SMTP_FROM') || this.configService.get<string>('SMTP_USER');
-    const appName = 'Meeting Minds';
+  if (!apiKey) {
+    this.logger.error('BREVO_API_KEY is not configured');
+    return { success: false, error: 'Email API is not configured' };
+  }
 
-    const frontendUrl = this.configService.get<string>('FRONTEND_BASE_URL') || 'http://localhost:5173';
+  if (!log.to || !log.subject) {
+    this.logger.error('Email recipient or subject is missing');
+    return { success: false, error: 'Email recipient or subject is missing' };
+  }
 
-    try {
-      await this.transporter.sendMail({
-        from: `"${appName}" <${from}>`,
-        to: log.to,
+  const from = this.configService.get<string>('SMTP_FROM')
+    || this.configService.get<string>('SMTP_USER');
+
+  if (!from) {
+    this.logger.error('SMTP_FROM is not configured');
+    return { success: false, error: 'Email sender is not configured' };
+  }
+
+  const appName = 'Meeting Minds';
+  const frontendUrl =
+    this.configService.get<string>('FRONTEND_BASE_URL')
+    || 'http://localhost:5173';
+
+  const htmlContent = `
+    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff;">
+      <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 32px 24px; text-align: center;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;">${appName}</h1>
+      </div>
+      <div style="padding: 32px 24px; color: #1e293b; line-height: 1.6;">
+        <h2 style="margin-top: 0; font-size: 20px; font-weight: 700; color: #0f172a;">Hello,</h2>
+        <p style="font-size: 16px;">${log.body ?? ''}</p>
+        <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #f1f5f9; text-align: center;">
+          <a href="${log.type === 'invite' ? (log.body?.match(/https?:\/\/[^\s]+/)?.[0] || frontendUrl) : frontendUrl}"
+             style="display: inline-block; background-color: ${log.type === 'invite' ? '#2f5b8f' : '#0f172a'}; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;">
+            ${log.type === 'invite' ? 'Set Password & Activate' : 'Open Dashboard'}
+          </a>
+        </div>
+      </div>
+      <div style="background-color: #f8fafc; padding: 16px 24px; text-align: center; font-size: 12px; color: #64748b;">
+        <p style="margin: 0;">This is an automated message from Meeting Minds. Please do not reply.</p>
+        <p style="margin: 4px 0 0 0;">&copy; ${new Date().getFullYear()} Meeting Minds. All rights reserved.</p>
+      </div>
+    </div>
+  `;
+
+  try {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        accept: 'application/json',
+        'api-key': apiKey,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: {
+          name: appName,
+          email: from.match(/<([^>]+)>/)?.[1] ?? from,
+        },
+        to: [{ email: log.to }],
         subject: log.subject,
-        text: log.body,
-        html: `
-          <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff;">
-            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 32px 24px; text-align: center;">
-              <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;">${appName}</h1>
-            </div>
-            <div style="padding: 32px 24px; color: #1e293b; line-height: 1.6;">
-              <h2 style="margin-top: 0; font-size: 20px; font-weight: 700; color: #0f172a;">Hello,</h2>
-              <p style="font-size: 16px;">${log.body}</p>
-              <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #f1f5f9; text-align: center;">
-                <a href="${log.type === 'invite' ? (log.body?.match(/https?:\/\/[^\s]+/)?.[0] || frontendUrl) : frontendUrl}" 
-                   style="display: inline-block; background-color: ${log.type === 'invite' ? '#2f5b8f' : '#0f172a'}; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;">
-                  ${log.type === 'invite' ? 'Set Password & Activate' : 'Open Dashboard'}
-                </a>
-              </div>
-            </div>
-            <div style="background-color: #f8fafc; padding: 16px 24px; text-align: center; font-size: 12px; color: #64748b;">
-              <p style="margin: 0;">This is an automated message from Meeting Minds. Please do not reply.</p>
-              <p style="margin: 4px 0 0 0;">&copy; ${new Date().getFullYear()} Meeting Minds. All rights reserved.</p>
-            </div>
-          </div>
-        `,
-      });
-      this.logger.log(`Email sent to ${log.to}: ${log.subject}`);
-      return { success: true };
-    } catch (error: any) {
-      this.logger.error(`Failed to send email to ${log.to}: ${error.message}`);
-      if (error.stack) {
-        this.logger.debug(error.stack);
-      }
-      return { success: false, error: error.message };
+        textContent: log.body ?? '',
+        htmlContent,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      this.logger.error(
+        `Brevo API failed (${response.status}): ${errorText}`,
+      );
+      return {
+        success: false,
+        error: `Brevo API returned HTTP ${response.status}`,
+      };
     }
+
+    const result = (await response.json()) as { messageId?: string };
+    this.logger.log(
+      `Email accepted by Brevo for ${log.to}; messageId=${result.messageId ?? 'not returned'}`,
+    );
+
+    return { success: true };
+  } catch (error: any) {
+    this.logger.error(`Failed to send email to ${log.to}: ${error.message}`);
+    return { success: false, error: error.message };
   }
 }
